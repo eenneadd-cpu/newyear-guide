@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Новогодний Петербург — гид по иллюминации</title>
+<style>
+  :root {
+    --bg: #0e0f12;
+    --surface: #17191d;
+    --surface-2: #1f2227;
+    --text: #e8e6e1;
+    --muted: #8a8a85;
+    --warm: #f5e6c8;
+    --cold: #cfe3ff;
+    --gold: #c9a96a;
+    --gold-dim: #7a6a45;
+    --border: #2a2d33;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px; }
+  header { border-bottom: 1px solid var(--border); padding-bottom: 24px; margin-bottom: 32px; }
+  header h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: 0.3px; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  h2 { font-size: 20px; margin: 40px 0 16px; }
+  h3 { margin: 0 0 6px; font-size: 16px; }
+
+  /* Фильтры */
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .filters label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .filters select, .filters input {
+    width: 100%;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+
+  /* Маршрут-пример */
+  .route {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    padding: 20px 24px;
+    border-radius: 8px;
+    margin-bottom: 32px;
+  }
+  .route .meta { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .route ul { margin: 12px 0 0; padding-left: 20px; }
+  .route li { margin-bottom: 4px; }
+
+  /* Сетка карточек — асимметричная */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 18px;
+    transition: border-color 0.2s, transform 0.2s;
+    grid-column: span 4;
+  }
+  .card:hover { border-color: var(--gold-dim); }
+  .card.wide { grid-column: span 8; }
+  .card .tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+  }
+  .card .tag.light { color: var(--warm); }
+  .card .tag.interior { color: var(--cold); }
+  .card .addr { color: var(--muted); font-size: 13px; margin: 4px 0 10px; }
+  .card .price { color: var(--gold); font-size: 14px; margin-bottom: 10px; }
+  .card .desc { font-size: 14px; margin-bottom: 12px; }
+  .card .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .card button {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 5px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .card button:hover { border-color: var(--gold); color: var(--gold); }
+  .card button.added { border-color: var(--gold); color: var(--gold); }
+
+  /* Мой маршрут */
+  .my-route {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-top: 40px;
+  }
+  .my-route .empty { color: var(--muted); font-size: 14px; }
+  .my-route ol { margin: 12px 0; padding-left: 20px; }
+  .share-btn {
+    background: var(--gold);
+    color: #1a1a1a;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+  }
+  .share-btn:hover { background: var(--warm); }
+
+  @media (max-width: 780px) {
+    .card, .card.wide { grid-column: span 12; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Новогодний Петербург</h1>
+    <div class="sub">Гид по праздничной иллюминации · декабрь 2026 — январь 2027</div>
+  </header>
+
+  <h2>Куда пойдём?</h2>
+  <div class="filters">
+    <div>
+      <label>С кем идём</label>
+      <select id="f-company">
+        <option value="all">Любой вариант</option>
+        <option value="solo">Один</option>
+        <option value="couple">Вдвоём</option>
+        <option value="kids">С детьми</option>
+      </select>
+    </div>
+    <div>
+      <label>Бюджет, ₽</label>
+      <select id="f-budget">
+        <option value="all">Не важно</option>
+        <option value="0">Только бесплатное</option>
+        <option value="500">До 500</option>
+        <option value="1500">До 1500</option>
+      </select>
+    </div>
+    <div>
+      <label>Настроение</label>
+      <select id="f-mood">
+        <option value="all">Любое</option>
+        <option value="light">Свет и огни</option>
+        <option value="cozy">Уютно и тихо</option>
+        <option value="festive">Празднично</option>
+      </select>
+    </div>
+  </div>
+
+  <h2>2 часа · классический центр</h2>
+  <div class="route">
+    <div class="meta">Казанский собор → Дом книги → Большая Конюшенная → Пышечная → Дворцовая</div>
+    <div>Короткий маршрут по главным световым точкам. Пауза с пышками — обязательно.</div>
+    <ul>
+      <li>Казанский собор · световой фонтан</li>
+      <li>Дом книги</li>
+      <li>Большая Конюшенная · тоннель</li>
+      <li>Ленинградская пышечная</li>
+      <li>Дворцовая площадь · главная ёль</li>
+    </ul>
+  </div>
+
+  <h2>Куда сходить</h2>
+  <div class="grid" id="catalog"></div>
+
+  <div class="my-route">
+    <h3>Мой маршрут</h3>
+    <div id="route-list"><div class="empty">Пока пусто. Добавь места из каталога.</div></div>
+    <button class="share-btn" id="share-btn" style="display:none;">Поделиться маршрутом</button>
+  </div>
+
+</div>
+
+<script>
+/* === ДАННЫЕ === 
+   Правь здесь. Поля: id, name, category (light/interior/fair/kids), 
+   address, price (число), company (массив: solo/couple/kids),
+   mood (массив: light/cozy/festive), desc */
+const PLACES = [
+  { id:"nevsky-crowns", name:"Короны Невского", category:"light",
+    address:"Невский проспект", price:0,
+    company:["solo","couple","kids"], mood:["light","festive"],
+    desc:"Имперские подвесы над проспектом. Лучше смотреть после 16:00, когда включается комбинация тёплого и холодного белого." },
+  { id:"kazan-fountain", name:"Казанский собор · световой фонтан", category:"light",
+    address:"Казанская площадь, 2", price:0,
+    company:["solo","couple","kids"], mood:["light","cozy"],
+    desc:"Осмотр с улицы. Свет удобнее смотреть после 16:00." },
+  { id:"dom-knigi", name:"Дом книги", category:"interior",
+    address:"Невский проспект, 28", price:0,
+    company:["solo","couple"], mood:["cozy"],
+    desc:"Витрина и исторический зал. Праздничный сюжет уточнять." },
+  { id:"passazh", name:"Пассаж", category:"interior",
+    address:"Невский проспект, 48", price:0,
+    company:["solo","couple","kids"], mood:["festive","cozy"],
+    desc:"Праздничная галерея и новогодние торговые ряды." },
+  { id:"m-sadovaya", name:"Малая Садовая", category:"fair",
+    address:"Малая Садовая улица, 1", price:0,
+    company:["solo","couple","kids"], mood:["festive"],
+    desc:"Входные арки и переход к ярмарке. 12:00–21:00." },
+  { id:"arts-square", name:"Площадь Искусств", category:"light",
+    address:"Площадь Искусств", price:0,
+    company:["solo","couple","kids"], mood:["light","festive"],
+    desc:"Световая композиция с театральными мотивами." },
+  { id:"elagin-rink", name:"Большой каток на Елагином", category:"kids",
+    address:"Елагин остров, 4", price:1200,
+    company:["kids","couple"], mood:["festive"],
+    desc:"Крупный открытый каток. Утром — бесплатно." },
+  { id:"dvorc-tubing", name:"Тюбинговая горка · Дворцовая", category:"kids",
+    address:"Дворцовая площадь", price:0,
+    company:["kids"], mood:["festive"],
+    desc:"Бесплатный аттракцион, тюбинги предоставляют организаторы." }
+];
+
+const CAT_LABEL = { light:"Уличный свет", interior:"Интерьер", fair:"Ярмарка", kids:"С детьми" };
+
+/* === РЕНДЕР === */
+const catalog = document.getElementById("catalog");
+function render() {
+  const company = document.getElementById("f-company").value;
+  const budget = document.getElementById("f-budget").value;
+  const mood = document.getElementById("f-mood").value;
+
+  const filtered = PLACES.filter(p => {
+    if (company !== "all" && !p.company.includes(company)) return false;
+    if (budget !== "all" && p.price > Number(budget)) return false;
+    if (mood !== "all" && !p.mood.includes(mood)) return false;
+    return true;
+  });
+
+  catalog.innerHTML = filtered.map((p, i) => {
+    const wide = (i % 5 === 0) ? "wide" : "";
+    const tagClass = (p.category === "light") ? "light" : (p.category === "interior" ? "interior" : "");
+    const inRoute = route.includes(p.id);
+    return `
+      <div class="card ${wide}">
+        <span class="tag ${tagClass}">${CAT_LABEL[p.category]}</span>
+        <h3>${p.name}</h3>
+        <div class="addr">${p.address}</div>
+        <div class="price">${p.price === 0 ? "Бесплатно" : "до " + p.price + " ₽"}</div>
+        <div class="desc">${p.desc}</div>
+        <div class="actions">
+          <button onclick="toggleRoute('${p.id}')" class="${inRoute ? "added" : ""}">
+            ${inRoute ? "✓ В маршруте" : "+ В маршрут"}
+          </button>
+          <button onclick="alert('Здесь будет ссылка на карту')">На карте ↗</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+/* === МАРШРУТ === */
+let route = JSON.parse(localStorage.getItem("route") || "[]");
+
+function toggleRoute(id) {
+  if (route.includes(id)) route = route.filter(x => x !== id);
+  else route.push(id);
+  localStorage.setItem("route", JSON.stringify(route));
+  renderRoute();
+  render();
+}
+
+function renderRoute() {
+  const list = document.getElementById("route-list");
+  const btn = document.getElementById("share-btn");
+  if (route.length === 0) {
+    list.innerHTML = '<div class="empty">Пока пусто. Добавь места из каталога.</div>';
+    btn.style.display = "none";
+    return;
+  }
+  const items = route.map(id => {
+    const p = PLACES.find(x => x.id === id);
+    return p ? `<li>${p.name} <button onclick="toggleRoute('${id}')">×</button></li>` : "";
+  }).join("");
+  list.innerHTML = `<ol>${items}</ol>`;
+  btn.style.display = "inline-block";
+}
+
+document.getElementById("share-btn").onclick = () => {
+  const code = btoa(route.join(","));
+  const url = location.origin + location.pathname + "?share=" + code;
+  navigator.clipboard.writeText(url);
+  alert("Ссылка скопирована:\n" + url);
+};
+
+/* === СТАРТ === */
+["f-company","f-budget","f-mood"].forEach(id =>
+  document.getElementById(id).addEventListener("change", render));
+
+/* Восстановление маршрута из URL */
+const params = new URLSearchParams(location.search);
+if (params.has("share")) {
+  try { route = atob(params.get("share")).split(",").filter(Boolean); } catch(e){}
+}
+
+render();
+renderRoute();
+</script>
+</body>
+</html>
